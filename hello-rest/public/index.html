@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hello REST</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main>
+    <h1>待办清单</h1>
+    <p class="hint">前端用 fetch 调用 REST API。打开 DevTools → Network 看每个请求。</p>
+
+    <!-- 新建：提交表单时发 POST -->
+    <form id="new-form">
+      <input id="new-title" placeholder="要做什么？" autocomplete="off">
+      <button type="submit">添加</button>
+    </form>
+
+    <!-- 状态提示：加载中 / 出错 -->
+    <p id="status" class="status"></p>
+
+    <!-- 列表：由 app.js 根据 GET 的结果画出来 -->
+    <ul id="list"></ul>
+
+    <!-- 请求日志：把每次请求和响应显示出来，方便学习 -->
+    <h2>请求日志</h2>
+    <ol id="log"></ol>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
