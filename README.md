@@ -6,7 +6,7 @@
 
 | 目录 | 内容 | 技术栈 | 状态 |
 |---|---|---|---|
-| [`教程/`](教程/00-课程路线.md) | 个人博客全栈项目 | FastAPI + SQLModel + SQLite + Vue 3 + Vite + Element Plus | 阶段 1、第 1–6 课已写好 |
+| [`教程/`](教程/00-课程路线.md) | 个人博客全栈项目 | FastAPI + SQLModel + SQLite + Vue 3 + Vite + Element Plus | 阶段 1、第 1–7 课已写好 |
 | [`docs/superpowers/`](docs/superpowers/plans/员工资料管理系统/00-先读我.md) | 员工资料管理系统 | React + Fastify + PostgreSQL（pnpm 工作区） | 设计文档和 18 个任务已写好 |
 
 ## 从哪里开始
@@ -15,7 +15,7 @@
 
 1. 打开 [`教程/00-课程路线.md`](教程/00-课程路线.md)，看清楚每课的节奏。
 2. 先做 [`教程/阶段1-环境准备.md`](教程/阶段1-环境准备.md)：装好 Python 3.12、git、VS Code，建项目文件夹 `my-blog/` 和虚拟环境。
-3. 再按顺序做第 01 课、第 02 课、第 03 课、第 04 课、第 05 课、第 06 课。
+3. 再按顺序做第 01 课、第 02 课、第 03 课、第 04 课、第 05 课、第 06 课、第 07 课。
 
 博客项目建在课程文件夹**旁边**的 `my-blog/` 里，不放进本仓库。
 
@@ -28,7 +28,7 @@
 ## 学习环境
 
 - Windows 11，终端用 PowerShell
-- 博客课：Python 3.12
+- 博客课：Python 3.12；第 7 课起加上 Node.js 26
 - 员工系统：Node 26、pnpm、Docker Desktop
 
 文档里的命令按 Windows 11 + PowerShell 写，换系统需要自己调整。
@@ -45,7 +45,8 @@ quick_full_stack/
 │   ├── 第03课-数据库与文章模型.md
 │   ├── 第04课-文章增删改查接口.md
 │   ├── 第05课-标签与评论.md
-│   └── 第06课-用户注册与登录.md
+│   ├── 第06课-用户注册与登录.md
+│   └── 第07课-前端环境.md
 └── docs/superpowers/
     ├── specs/                             # 员工系统设计文档
     └── plans/
