@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>个人博客全栈课</title>
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="save-error" role="alert" hidden>
+    <span id="save-error-text">进度没有存上。多半是启动用的黑色窗口关掉了：双击"开始学习"，再点重试。</span>
+    <button type="button" id="save-retry">重试</button>
+  </div>
+  <div class="layout">
+    <nav id="map" aria-label="课程地图"></nav>
+    <div id="map-shade"></div>
+    <div class="stage">
+      <header id="heading"></header>
+      <main id="screen"><p class="loading">正在读取课文…</p></main>
+      <footer id="controls"></footer>
+    </div>
+  </div>
+  <noscript>这个页面要用 JavaScript，请在浏览器设置里打开它。</noscript>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

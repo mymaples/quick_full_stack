@@ -1,3 +1,11 @@
 # Tool caches and generated output
 .impeccable/
 .archify/
+
+# 学习网页的个人进度（含损坏时留下的备份）
+学习网页/progress*
+
+# 打包出来的线上版，由 GitHub Actions 生成
+学习网页/_site/
+
+__pycache__/

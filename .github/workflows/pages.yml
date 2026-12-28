@@ -1,0 +1,52 @@
+# 推送到 main 后：先跑测试，通过了再把学习网页发布到 GitHub Pages
+name: 发布学习网页
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # 也可以在 Actions 页面手动点一次
+
+permissions:
+  contents: read
+
+# 同一时间只发布一次；正在发布的不打断
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 学习网页
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - name: 测试
+        run: |
+          node --test tests/*.test.mjs
+          python -m unittest discover -s tests
+      - name: 打包
+        run: python build_site.py
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: 学习网页/_site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
