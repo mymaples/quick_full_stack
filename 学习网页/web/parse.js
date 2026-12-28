@@ -153,6 +153,21 @@ function splitParts(tokens) {
   return parts
 }
 
+// 宽窗口分左右两栏，返回右栏从第几块开始；-1 是不分栏。
+// 步骤：左边是要做的，右边从"应该看到"开始。任务页和开头：左边是说明，右边从第一张表或第一段代码开始。
+export function columnBreak(screen) {
+  if (screen.kind === 'step') {
+    const at = screen.parts.findIndex((part) => part.kind === 'expect' || part.kind === 'trouble')
+    return at < 0 ? screen.parts.length : at
+  }
+  if (screen.kind !== 'task' && screen.id !== '开头') return -1
+  let at = screen.tokens.findIndex((token) => token.type === 'table' || token.type === 'code')
+  // 前一段以冒号结尾，是这张表的小标题，跟着表走
+  const before = screen.tokens.findLastIndex((token, i) => i < at && token.type !== 'space')
+  if (before >= 0 && /[：:]\**$/.test(screen.tokens[before].text ?? '')) at = before
+  return at > 0 ? at : -1
+}
+
 function labelOf(item) {
   const first = item.tokens[0]?.tokens?.[0]
   return first?.type === 'strong' ? first.text : ''

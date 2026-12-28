@@ -1,6 +1,6 @@
 import { animationFor } from './animations/index.js'
 import { h } from './dom.js'
-import { parseLesson, parseRoute, render, splitStepRefs } from './parse.js'
+import { columnBreak, parseLesson, parseRoute, render, splitStepRefs } from './parse.js'
 import { applyPatch, countToday, keyOf, lessonStatus } from './progress.js'
 import { openStore } from './store.js'
 
@@ -220,25 +220,38 @@ function drawScreen() {
   let content
   if (screen.kind === 'finish') content = finishContent(title)
   else if (screen.kind === 'step') content = [title, ...stepContent(screen)]
-  else content = [title, htmlOf(screen.tokens)]
+  else content = [title, pageContent(screen)]
   $('screen').replaceChildren(...content)
   if (screen.kind !== 'finish') wireChecks()
 
   const animation = screen.kind === 'step' && animationFor(lesson.file, screen.id)
   if (animation) {
     const box = h('section', { class: 'play', 'aria-label': animation.title }, h('h2', {}, animation.title))
-    const folds = $('screen').querySelector('.folds')
-    if (folds) folds.before(box)
-    else $('screen').append(box)
+    // 动画要宽，单独占一整行；"为什么"跟在它后面
+    $('screen').append(box, $('screen').querySelector('.folds'))
     stopAnimation = animation.mount(box)
   }
 }
 
+function pageContent(screen) {
+  const at = columnBreak(screen)
+  if (at < 0) return htmlOf(screen.tokens)
+  return columns([htmlOf(screen.tokens.slice(0, at))], [htmlOf(screen.tokens.slice(at))], 'wide-right')
+}
+
+// 宽窗口里左右两栏，窄窗口里上下排
+function columns(left, right, variant = '') {
+  return h('div', { class: `columns ${variant}` }, h('div', {}, left), h('div', {}, right))
+}
+
 function stepContent(screen) {
   const folds = []
-  const shown = []
+  const left = []
+  const right = []
   const context = []
-  for (const part of screen.parts) {
+  const rightFrom = columnBreak(screen)
+  for (const [i, part] of screen.parts.entries()) {
+    const shown = i < rightFrom ? left : right
     const label = h('strong', { class: 'part-label' }, part.label ?? '')
     if (part.kind === 'why') folds.push(fold('为什么', htmlOf(part.tokens)))
     else if (part.kind === 'context' || part.kind === 'next') context.push(h('div', {}, label, htmlOf(part.tokens)))
@@ -254,7 +267,7 @@ function stepContent(screen) {
     else shown.push(h('div', { class: `part ${part.kind}` }, label, htmlOf(part.tokens)))
   }
   if (context.length) folds.push(fold('前后衔接', context))
-  return [...shown, h('div', { class: 'folds' }, folds)]
+  return [columns(left, [...right, h('div', { class: 'folds' }, folds)])]
 }
 
 function fold(name, content, attributes = {}) {

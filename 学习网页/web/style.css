@@ -175,8 +175,7 @@ progress::-moz-progress-bar { background: var(--line); }
 
 /* ---------- 一屏 ---------- */
 
-.stage { display: flex; flex-direction: column; min-height: 100vh; padding: 0 clamp(20px, 5vw, 72px); }
-#heading, #screen, #controls { width: 100%; max-width: 800px; }
+.stage { display: flex; flex-direction: column; min-width: 0; min-height: 100vh; padding: 0 clamp(20px, 2.5vw, 48px); }
 
 #heading { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; padding: 26px 0 0; font-size: 16px; }
 .map-button { display: none; }
@@ -195,14 +194,16 @@ progress::-moz-progress-bar { background: var(--line); }
 .track [data-current] a::before { width: 22px; height: 22px; border-color: var(--ink); border-width: 5px; }
 .track li[data-current]:not([data-kind="step"]) a::before { width: 14px; height: 26px; }
 
-#screen { flex: 1; padding: 20px 0 40px; }
+#screen { flex: 1; padding: 20px 0 40px; container-type: inline-size; }
 h1 { display: flex; gap: 16px; align-items: flex-start; margin: 0 0 22px; font: 600 30px/1.4 var(--sign); text-wrap: balance; }
 h1 span:last-child { min-width: 0; overflow-wrap: anywhere; }
 .step-number { flex: none; padding: 0 12px; border-radius: 6px; background: var(--line); color: var(--on-line); }
 
 .text > :first-child { margin-top: 0; }
 .text > :last-child { margin-bottom: 0; }
-#screen > .text { margin: 0 0 20px; }
+#screen > .text, .columns > div > .text { margin: 0 0 20px; }
+/* 画面铺满，文字不铺满：一行太长，换行时容易看错行 */
+.text p, .text li { max-width: 46em; }
 .text h2, .text h3, .text h4, .text h5 { margin: 1.6em 0 .5em; font-family: var(--sign); line-height: 1.45; }
 .text h3 { font-size: 21px; }
 .text h4, .text h5 { font-size: 18px; }
@@ -234,11 +235,11 @@ td code { overflow-wrap: normal; word-break: break-word; }
 .expect > .part-label { color: var(--good-ink); font-size: 19px; }
 
 details { margin: 0 0 12px; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); }
-summary { padding: 10px 16px; border-radius: 6px; font-weight: 600; cursor: pointer; }
+summary { padding: 10px 16px; border-radius: 6px; font-weight: 600; overflow-wrap: anywhere; cursor: pointer; }
 summary:hover { color: var(--line); }
 .fold-body { padding: 4px 18px 16px; }
 details > :not(summary, .fold-body) { margin-right: 18px; margin-left: 18px; }
-#screen > details { margin-bottom: 20px; }
+.columns > div > details { margin-bottom: 20px; }
 .trouble > summary { color: var(--warn-ink); }
 .trouble[open] > summary { background: var(--warn-bg); }
 .trouble[open] > .fold-body { padding-top: 14px; }
@@ -264,6 +265,24 @@ details > :not(summary, .fold-body) { margin-right: 18px; margin-left: 18px; }
 #controls { position: sticky; z-index: 2; bottom: 0; display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 14px 0; border-top: 1px solid var(--rule); background: var(--ground); }
 #controls .quiet { margin-left: -18px; }
 .done-note { margin-left: auto; color: var(--muted); font-size: 15px; }
+
+/* ---------- 宽窗口：左边做，右边对照 ---------- */
+
+/* 清单排成两列 */
+@container (min-width: 1040px) {
+  #screen > .text > :is(ul, ol) { columns: 2; column-gap: 64px; }
+  #screen > .text > :is(ul, ol) > li { margin: 0 0 .7em; break-inside: avoid; }
+}
+
+/* 再窄就不分栏：代码放不下，要左右拖着看 */
+@container (min-width: 1400px) {
+  .columns { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); gap: 40px; align-items: start; }
+  /* 左边有要抄的代码文件（不只是命令），多分一些宽度给它 */
+  .columns:has(> :first-child pre:not([data-lang="powershell"], [data-lang="bash"])) { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+  .columns.wide-right { grid-template-columns: minmax(0, 9fr) minmax(0, 11fr); }
+  /* 左边代码很长时，右边跟着走，敲完不用滚回去找"应该看到" */
+  .columns > :last-child { position: sticky; top: 20px; }
+}
 
 /* ---------- 动画 ---------- */
 

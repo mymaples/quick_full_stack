@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { parseLesson, parseRoute, render, splitStepRefs } from '../web/parse.js'
+import { columnBreak, parseLesson, parseRoute, render, splitStepRefs } from '../web/parse.js'
 
 const lessonsDir = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '教程')
 const read = (file) => readFileSync(join(lessonsDir, file), 'utf8')
@@ -161,4 +161,24 @@ test('"回到 1.4" 变成可以跳转的步骤，版本号和别课的编号不�
   ])
   assert.deepEqual(splitStepRefs('回到阶段 1 任务 2.1', ['2.1']), ['回到阶段 1 任务 2.1'])
   assert.deepEqual(splitStepRefs('回到 8.8', ['1.4']), ['回到 8.8'])
+})
+
+test('分栏：步骤的左栏是要做的，右栏从"应该看到"或"看不到时"开始', () => {
+  for (const lesson of lessons) {
+    for (const step of stepsOf(lesson)) {
+      const at = columnBreak(step)
+      const left = step.parts.slice(0, at).map((part) => part.kind)
+      assert.ok(left.some((kind) => !['context', 'why'].includes(kind)), `${lesson.file} ${step.id} 左栏是空的`)
+      assert.ok(!left.includes('expect') && !left.includes('trouble'), `${lesson.file} ${step.id}`)
+    }
+  }
+})
+
+test('分栏：任务页的步骤表放右栏，清单页不分栏', () => {
+  const lesson = byPrefix('第01课')
+  const task = lesson.screens.find((screen) => screen.kind === 'task')
+  const right = task.tokens.slice(columnBreak(task)).filter((token) => token.type !== 'space')
+  assert.deepEqual(right.map((token) => token.type), ['paragraph', 'table'])
+  assert.match(right[0].text, /任务步骤总览/, '表的小标题要跟着表走')
+  assert.equal(columnBreak(lesson.screens.find((screen) => screen.title.includes('自查清单'))), -1)
 })
