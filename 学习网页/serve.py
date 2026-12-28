@@ -99,6 +99,8 @@ def find_file(url_path: str) -> Path | None:
         return None
     if path.startswith("/lessons/"):
         folder, name, allowed = LESSONS_DIR, path.removeprefix("/lessons/"), {".md"}
+        if "/" in name:  # 课文都在同一层。//主机/x.md 在 Windows 上是网络路径，查一下就会去连那台主机
+            return None
     else:
         folder, name, allowed = WEB_DIR, path.lstrip("/") or "index.html", CONTENT_TYPES.keys()
     file = (folder / name).resolve()
@@ -124,7 +126,13 @@ class Handler(BaseHTTPRequestHandler):
         self.send_body(HTTPStatus.OK, CONTENT_TYPES[file.suffix], file.read_bytes())
 
     def do_POST(self) -> None:
-        length = int(self.headers.get("Content-Length") or 0)
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            length = -1
+        if length < 0:  # 负数会让 read 一直等下去
+            self.close_connection = True
+            return self.send_text(HTTPStatus.BAD_REQUEST)
         if length > MAX_BODY:
             self.close_connection = True
             return self.send_text(HTTPStatus.REQUEST_ENTITY_TOO_LARGE)

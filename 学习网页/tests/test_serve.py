@@ -5,6 +5,7 @@ import tempfile
 import threading
 import unittest
 from pathlib import Path
+from unittest import mock
 from urllib.parse import quote
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -74,6 +75,20 @@ class ServerTest(unittest.TestCase):
         ):
             with self.subTest(path):
                 self.assertEqual(self.request("GET", path)[0].status, 404)
+
+    def test_network_paths_never_reach_the_file_system(self) -> None:
+        # Windows 上 //主机/共享/x.md 是网络路径，光是查一下文件在不在，就会带着登录凭据去连那台主机
+        for path in ("/lessons///host/share/x.md", "/lessons/%2f%2fhost/share/x.md", "/lessons//x.md", "///host/share/x.js"):
+            with self.subTest(path), mock.patch.object(Path, "resolve", autospec=True, side_effect=lambda file: file) as resolve:
+                serve.find_file(path)
+                touched = [str(call.args[0]) for call in resolve.call_args_list]
+                self.assertEqual([file for file in touched if not file.startswith(str(serve.HERE.parent))], [])
+
+    def test_bad_content_length_is_rejected(self) -> None:
+        for length in ("-1", "abc"):
+            with self.subTest(length):
+                response, _ = self.request("POST", "/api/progress", Content_Length=length, Content_Type="application/json")
+                self.assertEqual(response.status, 400)
 
     def test_progress_starts_empty(self) -> None:
         self.assertEqual(self.load(), {"steps": {}, "checks": {}, "last": None})
